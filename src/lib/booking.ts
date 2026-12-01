@@ -14,6 +14,7 @@ export type RoomType = {
   beds: string | null;
   weekday_price: number;
   weekend_price: number;
+  peak_price: number;
   amenities: AmenityGroup[];
   images: string[];
   sort_order: number;
@@ -72,24 +73,40 @@ export async function expireStaleHolds() {
   });
 }
 
-export type NightPrice = { date: string; price: number; weekend: boolean; special?: string | null };
+export type Tier = "weekday" | "weekend" | "holiday" | "peak";
+export type NightPrice = { date: string; price: number; tier: Tier; label?: string | null };
+export const TIER_LABEL: Record<Tier, string> = {
+  weekday: "Hari biasa",
+  weekend: "Weekend",
+  holiday: "Cuti umum",
+  peak: "Musim puncak",
+};
+
+export async function getDateTags(from: string, toExclusive: string) {
+  const rows = await sql<{ date: string; kind: "holiday" | "peak"; label: string | null }[]>`
+    select date, kind, label from date_tags where date >= ${from} and date < ${toExclusive}`;
+  return new Map(rows.map((r) => [r.date, r]));
+}
+
+/** Tier harga satu malam: musim puncak > cuti umum > weekend > hari biasa. */
+export function nightTier(date: string, settings: Settings, tag?: { kind: "holiday" | "peak" }): Tier {
+  if (tag?.kind === "peak") return "peak";
+  if (tag?.kind === "holiday") return "holiday";
+  return settings.weekend_nights.includes(dow(date)) ? "weekend" : "weekday";
+}
+
+export function tierPrice(rt: RoomType, tier: Tier) {
+  return tier === "peak" ? rt.peak_price : tier === "weekday" ? rt.weekday_price : rt.weekend_price;
+}
 
 /** Harga setiap malam untuk satu jenis bilik. */
 export async function priceStay(rt: RoomType, checkIn: string, checkOut: string, settings?: Settings) {
   const s = settings ?? (await getSettings());
-  const specials = await sql<{ date: string; price: number; label: string | null }[]>`
-    select date, price, label from special_rates
-    where room_type_id = ${rt.id} and date >= ${checkIn} and date < ${checkOut}`;
-  const sp = new Map(specials.map((x) => [x.date, x]));
+  const tags = await getDateTags(checkIn, checkOut);
   const nightly: NightPrice[] = eachNight(checkIn, checkOut).map((d) => {
-    const weekend = s.weekend_nights.includes(dow(d));
-    const special = sp.get(d);
-    return {
-      date: d,
-      weekend,
-      price: special ? special.price : weekend ? rt.weekend_price : rt.weekday_price,
-      special: special?.label ?? (special ? "Harga khas" : null),
-    };
+    const tag = tags.get(d);
+    const tier = nightTier(d, s, tag);
+    return { date: d, tier, price: tierPrice(rt, tier), label: tag?.label ?? null };
   });
   const total = nightly.reduce((a, n) => a + n.price, 0);
   return { nightly, total };

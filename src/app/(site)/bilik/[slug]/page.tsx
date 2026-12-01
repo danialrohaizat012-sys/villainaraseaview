@@ -52,17 +52,15 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
           <aside className="lg:sticky lg:top-6 lg:self-start">
             <div className="card p-6 shadow-sm">
               <p className="eyebrow">Harga semalam</p>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-lg bg-sand-100 p-3">
-                  <p className="text-xs text-ink/60">Hari biasa</p>
-                  <p className="font-serif text-3xl font-semibold">{rm(rt.weekday_price)}</p>
-                </div>
-                <div className="rounded-lg bg-sand-100 p-3">
-                  <p className="text-xs text-ink/60">Weekend</p>
-                  <p className="font-serif text-3xl font-semibold">{rm(rt.weekend_price)}</p>
-                </div>
+              <div className="mt-3 divide-y divide-sand-200 rounded-lg bg-sand-100 px-4">
+                {([["Hari biasa", rt.weekday_price], ["Weekend / cuti umum", rt.weekend_price], ["Musim puncak", rt.peak_price]] as const).map(([l, v]) => (
+                  <div key={l} className="flex items-baseline justify-between py-2.5">
+                    <span className="text-sm text-ink/70">{l}</span>
+                    <span className="font-serif text-2xl font-semibold">{rm(v)}</span>
+                  </div>
+                ))}
               </div>
-              <p className="mt-2 text-xs text-ink/50">Harga weekend untuk malam {weekendDays}. Harga cuti umum mungkin berbeza.</p>
+              <p className="mt-2 text-xs text-ink/50">Weekend = malam {weekendDays}. Tarikh cuti umum & musim puncak ditetapkan oleh pengurusan — harga tepat dipaparkan semasa tempahan.</p>
               <Link href={`/tempah?type=${rt.slug}`} className="btn-dark mt-5 w-full py-3">Semak tarikh & tempah</Link>
               <a href={waLink(SITE.whatsapp, `Salam, saya ingin bertanya tentang ${rt.name}.`)} target="_blank" rel="noreferrer" className="btn-ghost mt-2 w-full">
                 <IconWhatsApp /> Tanya di WhatsApp

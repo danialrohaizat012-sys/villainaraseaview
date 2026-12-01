@@ -17,7 +17,8 @@ create table if not exists room_types (
   capacity_note text,
   beds          text,
   weekday_price numeric(10,2) not null,
-  weekend_price numeric(10,2) not null,
+  weekend_price numeric(10,2) not null,   -- weekend & cuti umum
+  peak_price    numeric(10,2) not null,   -- musim puncak
   amenities     jsonb not null default '[]',
   images        jsonb not null default '[]',
   sort_order    int not null default 0,
@@ -33,14 +34,11 @@ create table if not exists units (
   active       boolean not null default true
 );
 
--- Harga khas (cuti umum / musim puncak) — menggantikan harga biasa pada tarikh itu
-create table if not exists special_rates (
-  id           serial primary key,
-  room_type_id int not null references room_types(id) on delete cascade,
-  date         date not null,
-  price        numeric(10,2) not null,
-  label        text,
-  unique (room_type_id, date)
+-- Kalendar harga: malam yang ditanda 'holiday' guna harga weekend, 'peak' guna harga musim puncak
+create table if not exists date_tags (
+  date  date primary key,
+  kind  text not null check (kind in ('holiday','peak')),
+  label text
 );
 
 -- ---------- Tempahan ----------
@@ -141,7 +139,7 @@ create table if not exists settings (
 -- Supabase: tutup akses awam melalui API REST (app guna sambungan DB terus)
 alter table room_types    enable row level security;
 alter table units         enable row level security;
-alter table special_rates enable row level security;
+alter table date_tags     enable row level security;
 alter table bookings      enable row level security;
 alter table booking_items enable row level security;
 alter table payments      enable row level security;

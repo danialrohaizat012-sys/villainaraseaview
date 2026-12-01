@@ -187,9 +187,10 @@ export async function saveRoomType(_: ActionState, form: FormData): Promise<Acti
   const id = Number(form.get("id"));
   const weekday = Number(form.get("weekday_price"));
   const weekend = Number(form.get("weekend_price"));
-  if (!(weekday > 0 && weekend > 0)) return { error: "Harga tidak sah." };
+  const peak = Number(form.get("peak_price"));
+  if (!(weekday > 0 && weekend > 0 && peak > 0)) return { error: "Harga tidak sah." };
   await sql`update room_types set
-      name = ${String(form.get("name"))}, weekday_price = ${weekday}, weekend_price = ${weekend},
+      name = ${String(form.get("name"))}, weekday_price = ${weekday}, weekend_price = ${weekend}, peak_price = ${peak},
       max_guests = ${Number(form.get("max_guests"))}, capacity_note = ${String(form.get("capacity_note"))},
       beds = ${String(form.get("beds"))}, description = ${String(form.get("description"))},
       active = ${form.get("active") === "on"}
@@ -205,28 +206,26 @@ export async function saveUnit(form: FormData) {
   revalidatePath("/", "layout");
 }
 
-export async function addSpecialRate(_: ActionState, form: FormData): Promise<ActionState> {
+export async function addDateTag(_: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin();
   const start = String(form.get("start"));
   const end = String(form.get("end") || start);
+  const kind = String(form.get("kind"));
   const label = String(form.get("label") || "") || null;
   if (!isISODate(start) || !isISODate(end) || end < start) return { error: "Tarikh tidak sah." };
-  const entries = [...form.entries()].filter(([k, v]) => k.startsWith("price_") && String(v).trim() !== "");
-  if (!entries.length) return { error: "Masukkan sekurang-kurangnya satu harga." };
-  for (const [k, v] of entries) {
-    const rtId = Number(k.slice(6));
-    await sql`
-      insert into special_rates (room_type_id, date, price, label)
-      select ${rtId}, d::date, ${Number(v)}, ${label} from generate_series(${start}::date, ${end}::date, '1 day') d
-      on conflict (room_type_id, date) do update set price = excluded.price, label = excluded.label`;
-  }
+  if (kind !== "holiday" && kind !== "peak") return { error: "Jenis tidak sah." };
+  await sql`
+    insert into date_tags (date, kind, label)
+    select d::date, ${kind}, ${label} from generate_series(${start}::date, ${end}::date, '1 day') d
+    on conflict (date) do update set kind = excluded.kind, label = excluded.label`;
   revalidatePath("/", "layout");
-  return { ok: "Harga khas disimpan." };
+  return { ok: "Disimpan." };
 }
 
-export async function deleteSpecialRate(form: FormData) {
+export async function deleteDateTag(form: FormData) {
   await requireAdmin();
-  await sql`delete from special_rates where label is not distinct from ${String(form.get("label") || "") || null}
+  await sql`delete from date_tags where kind = ${String(form.get("kind"))}
+            and label is not distinct from ${String(form.get("label") || "") || null}
             and date between ${String(form.get("start"))} and ${String(form.get("end"))}`;
   revalidatePath("/", "layout");
 }

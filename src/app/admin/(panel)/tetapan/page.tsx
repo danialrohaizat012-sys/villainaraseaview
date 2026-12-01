@@ -3,7 +3,7 @@ import { getRoomTypes, getSettings } from "@/lib/booking";
 import { fmtDate, todayMY } from "@/lib/dates";
 import { rm } from "@/lib/format";
 import { ActionForm } from "@/components/AdminForms";
-import { addSpecialRate, changePassword, deleteSpecialRate, saveRoomType, saveSettings, saveUnit } from "../../actions";
+import { addDateTag, changePassword, deleteDateTag, saveRoomType, saveSettings, saveUnit } from "../../actions";
 
 const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
 
@@ -11,11 +11,12 @@ export default async function SettingsPage() {
   const [types, settings] = await Promise.all([getRoomTypes(true), getSettings()]);
   const units = await sql<{ id: number; name: string; note: string | null; active: boolean; room_type_id: number }[]>`
     select * from units order by sort_order`;
-  const specials = await sql<{ label: string | null; start: string; end: string; prices: string }[]>`
-    select label, min(date)::text start, max(date)::text "end",
-           string_agg(distinct rt.short_name || ' ' || 'RM' || price::int, ', ') prices
-    from special_rates sr join room_types rt on rt.id = sr.room_type_id
-    where date >= ${todayMY()} group by label order by min(date)`;
+  // kumpulkan tarikh berturutan dengan jenis & label sama menjadi satu julat
+  const tags = await sql<{ kind: string; label: string | null; start: string; end: string; nights: number }[]>`
+    select kind, label, min(date)::text start, max(date)::text "end", count(*)::int nights from (
+      select *, date - (row_number() over (partition by kind, label order by date))::int grp
+      from date_tags where date >= ${todayMY()}
+    ) t group by kind, label, grp order by min(date)`;
 
   return (
     <div className="space-y-6">
@@ -23,14 +24,15 @@ export default async function SettingsPage() {
 
       <section className="space-y-3">
         <h2 className="font-semibold">Jenis bilik & harga</h2>
-        <div className="grid gap-4 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
           {types.map((t) => (
             <ActionForm key={t.id} action={saveRoomType} className="card space-y-3 p-5" submit="Simpan">
               <input type="hidden" name="id" value={t.id} />
               <label className="block"><span className="label">Nama</span><input name="name" defaultValue={t.name} className="input" /></label>
               <div className="grid grid-cols-2 gap-3">
                 <label><span className="label">Harga biasa</span><input name="weekday_price" type="number" step="1" defaultValue={t.weekday_price} className="input" /></label>
-                <label><span className="label">Harga weekend</span><input name="weekend_price" type="number" step="1" defaultValue={t.weekend_price} className="input" /></label>
+                <label><span className="label">Weekend / cuti umum</span><input name="weekend_price" type="number" step="1" defaultValue={t.weekend_price} className="input" /></label>
+                <label><span className="label">Musim puncak</span><input name="peak_price" type="number" step="1" defaultValue={t.peak_price} className="input" /></label>
                 <label><span className="label">Maks. tetamu</span><input name="max_guests" type="number" defaultValue={t.max_guests} className="input" /></label>
                 <label className="flex items-end gap-2 pb-2 text-sm"><input type="checkbox" name="active" defaultChecked={t.active} className="accent-bronze" /> Aktif di laman</label>
               </div>
@@ -43,26 +45,32 @@ export default async function SettingsPage() {
       </section>
 
       <section className="card p-5">
-        <h2 className="font-semibold">Harga khas <span className="font-normal text-ink/50">(cuti umum, cuti sekolah, musim puncak)</span></h2>
-        <ActionForm action={addSpecialRate} className="mt-4 space-y-3" submit="Tambah harga khas">
+        <h2 className="font-semibold">Cuti umum & musim puncak</h2>
+        <p className="mt-1 text-xs text-ink/60">
+          Tanda <b>malam</b> yang dikenakan harga khas. Cuti umum guna harga weekend; musim puncak guna harga puncak.
+          Tip: untuk cuti umum pada hari Isnin, tanda malam Ahad (malam sebelum cuti).
+        </p>
+        <ActionForm action={addDateTag} className="mt-4 space-y-3" submit="Tambah">
           <div className="flex flex-wrap gap-3">
-            <label><span className="label">Dari</span><input type="date" name="start" required className="input" /></label>
+            <label><span className="label">Jenis</span>
+              <select name="kind" className="input"><option value="holiday">Cuti umum</option><option value="peak">Musim puncak</option></select>
+            </label>
+            <label><span className="label">Malam dari</span><input type="date" name="start" required className="input" /></label>
             <label><span className="label">Hingga (termasuk)</span><input type="date" name="end" className="input" /></label>
-            <label className="flex-1"><span className="label">Label</span><input name="label" required placeholder="cth. Hari Raya Aidilfitri" className="input" /></label>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {types.map((t) => (
-              <label key={t.id}><span className="label">{t.short_name} (RM/malam)</span><input name={`price_${t.id}`} type="number" step="1" placeholder={String(t.weekend_price)} className="input w-40" /></label>
-            ))}
+            <label className="flex-1"><span className="label">Label</span><input name="label" placeholder="cth. Cuti sekolah / Hari Raya" className="input" /></label>
           </div>
         </ActionForm>
         <div className="mt-4 divide-y divide-sand-200 text-sm">
-          {specials.length === 0 && <p className="py-2 text-ink/50">Tiada harga khas akan datang.</p>}
-          {specials.map((s) => (
-            <div key={(s.label ?? "") + s.start} className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <span><b>{s.label ?? "Harga khas"}</b> · {fmtDate(s.start)}{s.end !== s.start && ` → ${fmtDate(s.end)}`} <span className="text-ink/50">· {s.prices}</span></span>
-              <form action={deleteSpecialRate}>
-                <input type="hidden" name="label" value={s.label ?? ""} /><input type="hidden" name="start" value={s.start} /><input type="hidden" name="end" value={s.end} />
+          {tags.length === 0 && <p className="py-2 text-ink/50">Belum ada tarikh ditanda.</p>}
+          {tags.map((t) => (
+            <div key={t.kind + t.start} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <span>
+                <span className={`badge mr-2 ${t.kind === "peak" ? "bg-bronze text-white" : "bg-sky-100 text-sky-800"}`}>{t.kind === "peak" ? "Musim puncak" : "Cuti umum"}</span>
+                <b>{t.label ?? "—"}</b> · {fmtDate(t.start)}{t.end !== t.start && ` → ${fmtDate(t.end)}`} <span className="text-ink/50">({t.nights} malam)</span>
+              </span>
+              <form action={deleteDateTag}>
+                <input type="hidden" name="kind" value={t.kind} /><input type="hidden" name="label" value={t.label ?? ""} />
+                <input type="hidden" name="start" value={t.start} /><input type="hidden" name="end" value={t.end} />
                 <button className="text-xs text-red-700 hover:underline">Padam</button>
               </form>
             </div>
@@ -115,7 +123,7 @@ export default async function SettingsPage() {
           <label className="block"><span className="label">Baru (min 8)</span><input type="password" name="next" required minLength={8} className="input" /></label>
         </ActionForm>
       </section>
-      <p className="text-xs text-ink/40">Harga semasa: {types.map((t) => `${t.short_name} ${rm(t.weekday_price)}/${rm(t.weekend_price)}`).join(" · ")}</p>
+      <p className="text-xs text-ink/40">Harga semasa: {types.map((t) => `${t.short_name} ${rm(t.weekday_price)}/${rm(t.weekend_price)}/${rm(t.peak_price)}`).join(" · ")}</p>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { sql } from "@/lib/db";
+import { getDateTags, getSettings } from "@/lib/booking";
 import { addDays, dayShort, diffDays, endOfMonth, monthName, startOfMonth, todayMY } from "@/lib/dates";
 
 type Bar = { kind: "booking" | "block"; id: string; unit_id: number; s: string; e: string; label: string; sub: string; status: string; unpaid: boolean };
@@ -28,6 +29,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
     select 'block' kind, id::text id, unit_id, start_date::text s, end_date::text e, coalesce(reason,'Ditutup') label, '' sub, 'block' status, false unpaid
     from blocks where start_date < ${toEx} and end_date > ${from}`;
   const bars = [...bookings, ...blocks];
+  const [tags, settings] = await Promise.all([getDateTags(from, toEx), getSettings()]);
 
   const [y, m] = month.split("-").map(Number);
   const COL = 44;
@@ -49,6 +51,9 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
         <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-red-500" /> Ada baki</span>
         <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-dashed border-amber-600 bg-amber-100" /> Menunggu bayaran</span>
         <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-ink/30" /> Ditutup</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-sand-200" /> Malam weekend</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-sky-100" /> Cuti umum</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-bronze/25" /> Musim puncak</span>
       </div>
 
       <div className="card overflow-x-auto">
@@ -57,8 +62,13 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
             <div className="sticky left-0 z-10 w-[150px] shrink-0 bg-white" />
             {days.map((d) => {
               const wd = new Date(d + "T00:00:00Z").getUTCDay();
+              const tag = tags.get(d);
+              const tone = d === today ? "bg-bronze/10 font-bold text-bronze-dark"
+                : tag?.kind === "peak" ? "bg-bronze/25 text-bronze-dark"
+                : tag?.kind === "holiday" ? "bg-sky-100 text-sky-800"
+                : settings.weekend_nights.includes(wd) ? "bg-sand-100 text-ink/60" : "text-ink/50";
               return (
-                <div key={d} style={{ width: COL }} className={`shrink-0 py-2 text-center text-[10px] ${d === today ? "bg-bronze/10 font-bold text-bronze-dark" : wd === 5 || wd === 6 ? "bg-sand-100 text-ink/60" : "text-ink/50"}`}>
+                <div key={d} title={tag?.label ?? undefined} style={{ width: COL }} className={`shrink-0 py-2 text-center text-[10px] ${tone}`}>
                   {dayShort(d)}<span className="block text-sm font-semibold text-ink">{Number(d.slice(8))}</span>
                 </div>
               );

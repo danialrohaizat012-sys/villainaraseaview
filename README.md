@@ -10,7 +10,7 @@ harga weekday/weekend/harga khas), bayaran penuh melalui Billplz, resit boleh ce
 **Admin (`/admin`):** dashboard jualan (julat tarikh, KPI, carta, IN/OUT hari ini, baki tertunggak, Export CSV),
 senarai & carian tempahan, detail tempahan (rekod bayaran tunai/transfer, tukar unit, check-in/out, batal, nota),
 kalendar unit bulanan, tempahan manual (walk-in/WhatsApp, boleh bayar separa), tutup tarikh,
-tetapan harga / harga khas cuti umum / unit / malam weekend / peraturan / kata laluan.
+tetapan harga 3-tier (biasa / weekend & cuti umum / musim puncak), tarikh cuti umum & musim puncak, unit / malam weekend / peraturan / kata laluan.
 
 **Keselamatan tempahan:** bilik ditahan N minit semasa bayar; kunci advisory + kekangan `EXCLUDE` Postgres
 menghalang tempahan bertindih; callback Billplz disahkan dengan X-Signature **dan** disemak semula melalui API Billplz.

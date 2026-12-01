@@ -2,7 +2,8 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-type Night = { date: string; price: number; weekend: boolean; special?: string | null };
+type Night = { date: string; price: number; tier: "weekday" | "weekend" | "holiday" | "peak"; label?: string | null };
+const TIER: Record<Night["tier"], string> = { weekday: "biasa", weekend: "weekend", holiday: "cuti umum", peak: "musim puncak" };
 type Room = {
   id: number;
   slug: string;
@@ -137,7 +138,9 @@ export function BookingForm(props: { initialIn?: string; initialOut?: string; pr
           <div className="mt-4 space-y-3">
             {(rooms ?? []).map((r) => {
               const q = qty[r.id] ?? 0;
-              const weekendNights = r.nightly.filter((n) => n.weekend).length;
+              const counts = (Object.keys(TIER) as Night["tier"][])
+                .map((t) => [t, r.nightly.filter((n) => n.tier === t).length] as const)
+                .filter(([, c]) => c > 0);
               return (
                 <div key={r.id} className={`flex gap-4 rounded-xl border p-3 transition ${q > 0 ? "border-bronze bg-bronze/5" : "border-sand-200"} ${r.available === 0 ? "opacity-60" : ""}`}>
                   <div className="relative hidden h-24 w-28 shrink-0 overflow-hidden rounded-lg sm:block">
@@ -150,9 +153,7 @@ export function BookingForm(props: { initialIn?: string; initialOut?: string; pr
                     </div>
                     <p className="mt-0.5 text-xs text-ink/60">{r.capacityNote} · {r.beds}</p>
                     <p className="mt-0.5 text-xs text-ink/50">
-                      {r.nightly.length - weekendNights > 0 && `${r.nightly.length - weekendNights} malam biasa`}
-                      {weekendNights > 0 && `${r.nightly.length - weekendNights > 0 ? " + " : ""}${weekendNights} malam weekend`}
-                      {r.nightly.some((n) => n.special) && " · termasuk harga khas"}
+                      {counts.map(([t, c]) => `${c} malam ${TIER[t]}`).join(" + ")}
                     </p>
                     <div className="mt-2 flex items-center justify-between">
                       <span className={`text-xs font-medium ${r.available === 0 ? "text-red-700" : r.available <= 2 ? "text-amber-700" : "text-emerald-700"}`}>

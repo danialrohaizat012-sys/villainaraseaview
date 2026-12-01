@@ -10,12 +10,12 @@ import { IconBed, IconCheck, IconPin, IconUsers, IconWhatsApp } from "@/componen
 export const dynamic = "force-dynamic";
 
 const HIGHLIGHTS = [
-  ["Kolam renang", "Kolam dikongsi dengan pemandangan pantai"],
-  ["Tepi pantai", "Berhadapan Pantai Senok, Bachok"],
-  ["Karaoke & Smart TV 75\"", "Hiburan keluarga di Family Villa"],
-  ["BBQ pit", "Malam santai bersama keluarga"],
-  ["Wi-Fi percuma & Netflix", "Kekal berhubung sepanjang percutian"],
-  ["Dapur lengkap", "Peti sejuk, dapur induksi, microwave, Coway"],
+  ["Akses terus ke pantai", "Berhadapan Pantai Senok, Bachok"],
+  ["Kolam renang 100 kaki", "Kolam dikongsi dengan pemandangan pantai"],
+  ["Kawasan BBQ", "Malam santai bersama keluarga"],
+  ["Ruang berkumpul keluarga", "Kawasan santai luar yang luas"],
+  ["Parking & self check-in", "Masuk bila-bila selepas 3 petang"],
+  ["Wi-Fi percuma", "Kedai makan & runcit berdekatan"],
 ];
 
 export default async function Home() {
@@ -43,11 +43,11 @@ export default async function Home() {
       <section id="bilik" className="mx-auto max-w-6xl scroll-mt-10 px-4 py-20 sm:px-6">
         <p className="eyebrow">Penginapan</p>
         <h2 className="mt-2 font-serif text-4xl font-semibold sm:text-5xl">Pilih ruang anda</h2>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {types.map((t) => (
             <Link key={t.id} href={`/bilik/${t.slug}`} className="group card overflow-hidden transition hover:-translate-y-1 hover:shadow-lg">
               <div className="relative aspect-[4/3] overflow-hidden bg-sand-200">
-                <Image src={t.images[0]} alt={t.name} fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                <Image src={t.images[0]} alt={t.name} fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
                 <span className="badge absolute left-3 top-3 bg-white/90 text-ink">{t.unit_count} unit</span>
               </div>
               <div className="p-5">
@@ -56,13 +56,13 @@ export default async function Home() {
                   <p className="flex items-center gap-2"><IconUsers /> {t.capacity_note}</p>
                   <p className="flex items-center gap-2"><IconBed /> {t.beds}</p>
                 </div>
-                <div className="mt-4 flex items-end justify-between border-t border-sand-200 pt-4">
+                <div className="mt-4 flex items-end justify-between gap-2 border-t border-sand-200 pt-4">
                   <div>
                     <p className="text-xs text-ink/50">Bermula</p>
                     <p className="font-serif text-3xl font-semibold">{rm(t.weekday_price)}<span className="font-sans text-sm font-normal text-ink/50"> /malam</span></p>
-                    <p className="text-xs text-ink/50">Weekend {rm(t.weekend_price)}</p>
+                    <p className="text-xs text-ink/50">Weekend {rm(t.weekend_price)} · Puncak {rm(t.peak_price)}</p>
                   </div>
-                  <span className="text-sm font-medium text-bronze group-hover:underline">Lihat →</span>
+                  <span className="shrink-0 whitespace-nowrap text-sm font-medium text-bronze group-hover:underline">Lihat →</span>
                 </div>
               </div>
             </Link>
@@ -75,10 +75,10 @@ export default async function Home() {
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 md:items-center">
           <div className="grid grid-cols-2 gap-3">
             <div className="relative col-span-2 aspect-[16/9] overflow-hidden rounded-xl">
-              <Image src="/images/villa-living.jpg" alt="Ruang tamu villa" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />
+              <Image src="/images/beach-pool.jpg" alt="Kolam renang & pantai" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />
             </div>
             <div className="relative aspect-square overflow-hidden rounded-xl">
-              <Image src="/images/villa-bedroom.jpg" alt="Bilik tidur villa" fill sizes="25vw" className="object-cover" />
+              <Image src="/images/villa2-exterior.jpg" alt="Villa tepi kolam" fill sizes="25vw" className="object-cover" />
             </div>
             <div className="relative aspect-square overflow-hidden rounded-xl">
               <Image src="/images/roomstay-bedroom.jpg" alt="Roomstay" fill sizes="25vw" className="object-cover" />
@@ -95,6 +95,12 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
+            <div className="mt-8 rounded-xl border border-bronze/30 bg-white p-5">
+              <p className="font-serif text-2xl font-semibold">Majlis keluarga atau rombongan?</p>
+              <p className="mt-1 text-sm text-ink/70">Seluruh Villa Inara Seaview memuatkan sehingga <b>60 tetamu</b> — 2 villa & 10 bilik.</p>
+              <a href={waLink(SITE.whatsapp, "Salam, saya ingin bertanya tentang tempahan seluruh Villa Inara Seaview untuk rombongan.")}
+                target="_blank" rel="noreferrer" className="btn-bronze mt-4"><IconWhatsApp /> Tanya pakej rombongan</a>
+            </div>
           </div>
         </div>
       </section>
@@ -104,7 +110,7 @@ export default async function Home() {
         <p className="eyebrow">Galeri</p>
         <h2 className="mt-2 font-serif text-4xl font-semibold sm:text-5xl">Sekilas pandang</h2>
         <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {["villa-kitchen", "villa-bathroom", "roomstay-desk", "villa-appliances", "roomstay-bathroom", "roomstay-wardrobe", "villa-living", "roomstay-b-bedroom"].map((n) => (
+          {["villa-kitchen", "villa-bathroom", "roomstay-desk", "villa-appliances", "roomstay-bathroom", "roomstay-wardrobe", "villa1-bedroom2", "roomstay-b-bedroom"].map((n) => (
             <div key={n} className="relative aspect-square overflow-hidden rounded-xl bg-sand-200">
               <Image src={`/images/${n}.jpg`} alt="" fill sizes="(min-width:768px) 25vw, 50vw" className="object-cover" />
             </div>
