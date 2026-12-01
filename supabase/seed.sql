@@ -11,7 +11,7 @@ values
    {"group":"Bilik Air","items":["Sabun mandian","Syampu","Pemanas air (water heater)"]},
    {"group":"Dapur & Ruang Makan","items":["Peti sejuk","Microwave","Dapur induksi","Periuk nasi","Peralatan memasak","Pinggan, mangkuk & cawan","Sudu & garpu","Penapis air Coway","Cerek elektrik","Kemudahan BBQ pit"]},
    {"group":"Ruang Tamu & Hiburan","items":["Smart TV 75 inci","Set karaoke","Wi-Fi percuma","Netflix","Kolam renang dikongsi"]}]',
- '["/images/villa-banner.jpg","/images/villa-living.jpg","/images/villa-kitchen.jpg","/images/villa-bedroom.jpg","/images/villa-bathroom.jpg","/images/villa-appliances.jpg"]',
+ '["/images/villa-living.jpg","/images/villa-kitchen.jpg","/images/villa-bedroom.jpg","/images/villa-bathroom.jpg","/images/villa-appliances.jpg","/images/villa-banner.jpg"]',
  1),
 ('roomstay-a', 'Roomstay Type A', 'Roomstay A', 'Sesuai untuk 3–4 orang',
  'Sesuai untuk penginapan selesa secara berkumpulan kecil atau keluarga. Menghadap pantai & kolam renang.',
@@ -19,7 +19,7 @@ values
  250, 300,
  '[{"group":"Kemudahan Bilik","items":["1 katil Queen & 1 katil Super Single","Penghawa dingin","Bilik air dengan water heater","Sabun & syampu","Televisyen & Wi-Fi","Cerek elektrik + set kopi & teh","Kolam renang dikongsi","Pemandangan pantai & kolam"]},
    {"group":"Nota","items":["Seterika & papan seterika dikongsi secara bergilir, disediakan di ruang makan villa (atas microwave)"]}]',
- '["/images/roomstay-banner.jpg","/images/roomstay-bedroom.jpg","/images/roomstay-desk.jpg","/images/roomstay-bathroom.jpg","/images/roomstay-wardrobe.jpg"]',
+ '["/images/roomstay-bedroom.jpg","/images/roomstay-desk.jpg","/images/roomstay-bathroom.jpg","/images/roomstay-wardrobe.jpg","/images/roomstay-banner.jpg"]',
  2),
 ('roomstay-b', 'Roomstay Type B', 'Roomstay B', 'Sesuai untuk 4–5 orang',
  'Bilik lebih luas dengan dua katil Queen — sesuai untuk keluarga kecil. Bilik 1 & 10 menghadap laut.',
@@ -27,7 +27,7 @@ values
  280, 330,
  '[{"group":"Kemudahan Bilik","items":["2 katil Queen","Penghawa dingin","Bilik air dengan water heater","Sabun & syampu","Televisyen & Wi-Fi","Cerek elektrik + set kopi & teh","Kolam renang dikongsi","Bilik 1 & 10 ada seaview"]},
    {"group":"Nota","items":["Seterika & papan seterika dikongsi secara bergilir, disediakan di ruang makan villa (atas microwave)"]}]',
- '["/images/roomstay-banner.jpg","/images/roomstay-bedroom.jpg","/images/roomstay-desk.jpg","/images/roomstay-bathroom.jpg"]',
+ '["/images/roomstay-b-bedroom.jpg","/images/roomstay-b-desk.jpg","/images/roomstay-b-bathroom.jpg","/images/roomstay-b-banner.jpg"]',
  3)
 on conflict (slug) do nothing;
 

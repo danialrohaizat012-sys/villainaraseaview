@@ -7,7 +7,7 @@ export function Gallery({ images, alt }: { images: string[]; alt: string }) {
   return (
     <div>
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-sand-200 sm:aspect-[16/10]">
-        <Image src={images[i]} alt={alt} fill priority sizes="(min-width:1024px) 60vw, 100vw" className="object-cover" />
+        <Image src={images[i]} alt={alt} fill priority sizes="(min-width:1024px) 60vw, 100vw" className={images[i].includes("banner") ? "object-contain" : "object-cover"} />
       </div>
       <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
         {images.map((src, k) => (

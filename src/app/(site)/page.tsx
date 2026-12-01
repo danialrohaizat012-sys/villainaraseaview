@@ -47,7 +47,7 @@ export default async function Home() {
           {types.map((t) => (
             <Link key={t.id} href={`/bilik/${t.slug}`} className="group card overflow-hidden transition hover:-translate-y-1 hover:shadow-lg">
               <div className="relative aspect-[4/3] overflow-hidden bg-sand-200">
-                <Image src={t.images[1] ?? t.images[0]} alt={t.name} fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                <Image src={t.images[0]} alt={t.name} fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
                 <span className="badge absolute left-3 top-3 bg-white/90 text-ink">{t.unit_count} unit</span>
               </div>
               <div className="p-5">
@@ -104,7 +104,7 @@ export default async function Home() {
         <p className="eyebrow">Galeri</p>
         <h2 className="mt-2 font-serif text-4xl font-semibold sm:text-5xl">Sekilas pandang</h2>
         <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {["villa-kitchen", "villa-bathroom", "roomstay-desk", "villa-appliances", "roomstay-bathroom", "roomstay-wardrobe", "villa-living", "roomstay-bedroom"].map((n) => (
+          {["villa-kitchen", "villa-bathroom", "roomstay-desk", "villa-appliances", "roomstay-bathroom", "roomstay-wardrobe", "villa-living", "roomstay-b-bedroom"].map((n) => (
             <div key={n} className="relative aspect-square overflow-hidden rounded-xl bg-sand-200">
               <Image src={`/images/${n}.jpg`} alt="" fill sizes="(min-width:768px) 25vw, 50vw" className="object-cover" />
             </div>

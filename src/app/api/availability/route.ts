@@ -20,7 +20,7 @@ export async function GET(req: Request) {
       id: r.roomType.id,
       slug: r.roomType.slug,
       name: r.roomType.name,
-      image: r.roomType.images[1] ?? r.roomType.images[0],
+      image: r.roomType.images[0],
       capacityNote: r.roomType.capacity_note,
       beds: r.roomType.beds,
       maxGuests: r.roomType.max_guests,
