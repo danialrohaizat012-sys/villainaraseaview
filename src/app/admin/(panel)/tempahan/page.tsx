@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { sql } from "@/lib/db";
-import { BOOKING_SELECT, expireStaleHolds, type BookingRow } from "@/lib/booking";
+import { bookingSelect, expireStaleHolds, type BookingRow } from "@/lib/booking";
 import { fmtDate, todayMY } from "@/lib/dates";
 import { rm } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -35,7 +35,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
   const like = `%${q}%`;
 
   const rows = await sql<BookingRow[]>`
-    select ${BOOKING_SELECT} from bookings b
+    select ${bookingSelect()} from bookings b
     where ${where}
       and (${q} = '' or b.guest_name ilike ${like} or b.guest_phone ilike ${like} or b.ref ilike ${like} or b.guest_email ilike ${like})
     order by ${order}, b.created_at desc limit 300`;

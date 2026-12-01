@@ -1,5 +1,5 @@
 import { sql } from "./db";
-import { BOOKING_SELECT, type BookingRow } from "./booking";
+import { bookingSelect, type BookingRow } from "./booking";
 import { addDays, diffDays, endOfMonth, startOfMonth, todayMY } from "./dates";
 
 export const PRESETS = [
@@ -78,21 +78,21 @@ export async function getDashboard(range: Range) {
     group by 1 order by 1`;
 
   const unpaid = await sql<BookingRow[]>`
-    select ${BOOKING_SELECT} from bookings b
+    select ${bookingSelect()} from bookings b
     where b.status = 'confirmed' and b.total - b.paid > 0.005
     order by b.check_in`;
 
   const arrivals = await sql<BookingRow[]>`
-    select ${BOOKING_SELECT} from bookings b where b.status = 'confirmed' and b.check_in = ${today} order by b.created_at`;
+    select ${bookingSelect()} from bookings b where b.status = 'confirmed' and b.check_in = ${today} order by b.created_at`;
   const departures = await sql<BookingRow[]>`
-    select ${BOOKING_SELECT} from bookings b where b.status = 'confirmed' and b.check_out = ${today} order by b.created_at`;
+    select ${bookingSelect()} from bookings b where b.status = 'confirmed' and b.check_out = ${today} order by b.created_at`;
 
   return { cur, prev, series, monthly, unpaid, arrivals, departures, today };
 }
 
 export async function exportCsv(from: string, to: string) {
   const rows = await sql<(BookingRow & { methods: string | null })[]>`
-    select ${BOOKING_SELECT},
+    select ${bookingSelect()},
       (select string_agg(distinct method, '/') from payments p where p.booking_id = b.id) methods
     from bookings b where b.check_in between ${from} and ${to} and b.status in ('confirmed','cancelled')
     order by b.check_in, b.created_at`;

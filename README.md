@@ -32,8 +32,46 @@ menghalang tempahan bertindih; callback Billplz disahkan dengan X-Signature **da
 
 Tanpa kunci Billplz dan `PAYMENT_MOCK=true`, bayaran disimulasi (untuk demo sahaja).
 
-## Deploy (Vercel)
-Import repo → tambah semua env var → Deploy. Sambungkan domain dan kemas kini `NEXT_PUBLIC_SITE_URL`.
+## Deploy ke Vercel (langkah demi langkah)
+
+### 1. Supabase (database)
+1. https://supabase.com → **New project** → region **Southeast Asia (Singapore)**. Simpan kata laluan DB.
+2. **SQL Editor** → New query → tampal `supabase/schema.sql` → **Run**. Ulang untuk `supabase/seed.sql`.
+3. **Project Settings → Database → Connection string → Transaction pooler** (port **6543**). Salin URL & gantikan `[YOUR-PASSWORD]`.
+
+### 2. Vercel
+1. https://vercel.com → **Add New → Project** → import `villainaraseaview`. Framework: Next.js (auto).
+2. **Environment Variables** (Production):
+
+| Nama | Nilai |
+|---|---|
+| `DATABASE_URL` | URL transaction pooler Supabase (port 6543) |
+| `AUTH_SECRET` | rentetan rawak panjang — `openssl rand -hex 32` |
+| `NEXT_PUBLIC_SITE_URL` | `https://<projek>.vercel.app` (tukar kepada domain sebenar nanti) |
+| `BILLPLZ_API_KEY` | API Secret Key Billplz |
+| `BILLPLZ_COLLECTION_ID` | ID Collection Billplz |
+| `BILLPLZ_X_SIGNATURE_KEY` | X Signature Key Billplz |
+| `BILLPLZ_SANDBOX` | `true` semasa ujian, `false` untuk live |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_NOTIFY_EMAIL` | pilihan — emel resit & notifikasi |
+
+   Jangan set `PAYMENT_MOCK` di production.
+3. **Deploy.** Region fungsi ditetapkan ke Singapura (`vercel.json`) supaya dekat dengan Supabase.
+4. Selepas URL diketahui, kemas kini `NEXT_PUBLIC_SITE_URL` → **Redeploy**.
+
+### 3. Akaun admin
+Dari komputer anda (sekali sahaja):
+```bash
+DATABASE_URL="<url supabase>" npm run admin:create -- villainara666@gmail.com "Admin" "<katalaluan-kuat>"
+```
+Log masuk di `https://<domain>/admin`.
+
+### 4. Uji sebelum live
+1. `BILLPLZ_SANDBOX=true` + kunci sandbox → buat tempahan ujian → bayar dengan bank ujian sandbox.
+2. Semak tempahan muncul di admin sebagai **Disahkan**.
+3. Tukar kepada kunci live + `BILLPLZ_SANDBOX=false` → Redeploy.
+
+### 5. Domain (pilihan)
+Vercel → Project → **Settings → Domains** → tambah domain → ikut arahan DNS. Kemas kini `NEXT_PUBLIC_SITE_URL`.
 
 ## Emel (pilihan)
 Isi `RESEND_API_KEY` + `EMAIL_FROM` (domain disahkan di Resend) untuk resit tetamu & notifikasi admin.

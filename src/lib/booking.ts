@@ -268,7 +268,7 @@ export type BookingRow = {
   rooms: string; // ringkasan, cth "Roomstay B (Bilik 8)"
 };
 
-export const BOOKING_SELECT = sql`
+export const bookingSelect = () => sql`
   b.*,
   coalesce((
     select string_agg(rt.short_name || ' (' || u.name || ')', ', ' order by u.sort_order)
@@ -277,7 +277,7 @@ export const BOOKING_SELECT = sql`
   ), '') as rooms`;
 
 export async function getBookingByRef(ref: string) {
-  const [b] = await sql<BookingRow[]>`select ${BOOKING_SELECT} from bookings b where b.ref = ${ref}`;
+  const [b] = await sql<BookingRow[]>`select ${bookingSelect()} from bookings b where b.ref = ${ref}`;
   return b ?? null;
 }
 

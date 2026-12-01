@@ -1,7 +1,11 @@
 import { SignJWT, jwtVerify } from "jose";
 
 export const SESSION_COOKIE = "vis_admin";
-const secret = () => new TextEncoder().encode(process.env.AUTH_SECRET || "dev-only-secret-change-me");
+const secret = () => {
+  const s = process.env.AUTH_SECRET;
+  if (!s && process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET wajib ditetapkan di production");
+  return new TextEncoder().encode(s || "dev-only-secret-change-me");
+};
 
 export type Session = { id: number; email: string; name: string };
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { sql } from "@/lib/db";
-import { BOOKING_SELECT, freeUnits, getBookingItems, type BookingRow } from "@/lib/booking";
+import { bookingSelect, freeUnits, getBookingItems, type BookingRow } from "@/lib/booking";
 import { fmtDate, fmtDateLong, todayMY } from "@/lib/dates";
 import { rm } from "@/lib/format";
 import { waLink } from "@/lib/site";
@@ -15,7 +15,7 @@ const METHOD: Record<string, string> = { billplz: "Billplz (online)", cash: "Tun
 export default async function BookingDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const [b] = await sql<BookingRow[]>`select ${BOOKING_SELECT} from bookings b where b.id = ${id}`;
+  const [b] = await sql<BookingRow[]>`select ${bookingSelect()} from bookings b where b.id = ${id}`;
   if (!b) notFound();
   if (!b.seen_at) await sql`update bookings set seen_at = now() where id = ${id}`;
 
