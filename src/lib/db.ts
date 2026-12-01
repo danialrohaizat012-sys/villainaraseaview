@@ -11,7 +11,9 @@ function real(): Sql {
   if (globalThis.__sql) return globalThis.__sql;
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL tidak ditetapkan");
+  const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
   globalThis.__sql = postgres(url, {
+    ssl: local ? false : "require", // Supabase: sambungan disulitkan
     prepare: false, // wajib untuk Supabase transaction pooler (port 6543)
     max: process.env.VERCEL ? 3 : 5,
     idle_timeout: 20,
