@@ -35,7 +35,7 @@ Tanpa kunci Billplz dan `PAYMENT_MOCK=true`, bayaran disimulasi (untuk demo saha
 ## Deploy ke Vercel (langkah demi langkah)
 
 ### 1. Supabase (database)
-1. https://supabase.com → **New project** → region **Southeast Asia (Singapore)**. Simpan kata laluan DB.
+1. https://supabase.com → **New project** → region terdekat (cth. Singapore atau Mumbai) — pastikan `regions` dalam vercel.json sepadan (sin1 / bom1). Simpan kata laluan DB.
 2. **SQL Editor** → New query → tampal `supabase/schema.sql` → **Run**. Ulang untuk `supabase/seed.sql`.
 3. **Project Settings → Database → Connection string → Transaction pooler** (port **6543**). Salin URL & gantikan `[YOUR-PASSWORD]`.
 
@@ -55,7 +55,7 @@ Tanpa kunci Billplz dan `PAYMENT_MOCK=true`, bayaran disimulasi (untuk demo saha
 | `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_NOTIFY_EMAIL` | pilihan — emel resit & notifikasi |
 
    Jangan set `PAYMENT_MOCK` di production.
-3. **Deploy.** Region fungsi ditetapkan ke Singapura (`vercel.json`) supaya dekat dengan Supabase.
+3. **Deploy.** Region fungsi ditetapkan dalam `vercel.json` (bom1 = Mumbai) supaya sama dengan region Supabase.
 4. Selepas URL diketahui, kemas kini `NEXT_PUBLIC_SITE_URL` → **Redeploy**.
 
 ### 3. Akaun admin
