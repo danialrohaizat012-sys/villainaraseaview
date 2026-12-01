@@ -5,6 +5,14 @@
 :root { color-scheme: light; }
 html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 body { @apply bg-sand-50 text-ink antialiased; font-feature-settings: "ss01", "cv11"; }
+/* tekstur kertas halus — identiti "poster" */
+.grain { position: relative; isolation: isolate; }
+.grain::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { animation: marquee 38s linear infinite; }
+@keyframes sway { 0%,100% { transform: rotate(var(--r, 0deg)); } 50% { transform: rotate(calc(var(--r, 0deg) + 2.5deg)); } }
+.sway { animation: sway 9s ease-in-out infinite; transform-origin: 20% 60%; }
 ::selection { @apply bg-bronze/20; }
 :focus-visible { @apply outline-none ring-2 ring-bronze/50 ring-offset-2 ring-offset-sand-50; }
 

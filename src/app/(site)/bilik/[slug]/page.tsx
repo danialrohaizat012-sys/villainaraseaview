@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Gallery } from "@/components/Gallery";
+import { PalmFrond, Sparkle } from "@/components/Palm";
 import { RoomBookingCard } from "@/components/RoomBookingCard";
 import { getRoomType, getRoomTypes, getSettings } from "@/lib/booking";
 import { rm } from "@/lib/format";
@@ -10,13 +11,21 @@ import { IconBed, IconCheck, IconFlame, IconHome, IconKey, IconPool, IconUsers, 
 
 export const dynamic = "force-dynamic";
 
+const OG: Record<string, string> = { "room-a": "/og-room-a.jpg", "room-b": "/og-room-b.jpg", "villa-1": "/og-villa-1.jpg", "villa-2": "/og-villa-2.jpg" };
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const rt = await getRoomType((await params).slug);
   if (!rt) return { title: "Bilik" };
   return {
     title: rt.name,
     description: `${rt.name} di Villa Inara Seaview — ${rt.capacity_note}. Dari ${rm(rt.weekday_price)} semalam.`,
-    openGraph: { images: [rt.images[0]] },
+    openGraph: {
+      title: `${rt.name} · Villa Inara Seaview`,
+      description: `${rt.capacity_note}. Dari ${rm(rt.weekday_price)} semalam — tempah online.`,
+      images: [{ url: OG[rt.slug] ?? "/og.jpg", width: 1200, height: 630, alt: rt.name }],
+    },
+    twitter: { card: "summary_large_image" as const, images: [OG[rt.slug] ?? "/og.jpg"] },
+    alternates: { canonical: `/bilik/${rt.slug}` },
   };
 }
 
@@ -27,8 +36,9 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
   const others = all.filter((t) => t.id !== rt.id);
 
   return (
-    <main className="pb-24 lg:pb-0">
-      <div className="container-x pt-6">
+    <main className="grain relative overflow-hidden pb-24 lg:pb-0">
+      <PalmFrond className="pointer-events-none absolute -right-24 top-0 hidden w-[360px] rotate-[190deg] text-bronze/15 lg:block" />
+      <div className="container-x relative pt-6">
         <nav className="text-sm text-ink/55" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-ink">Utama</Link> <span className="mx-1.5">/</span>
           <Link href="/#bilik" className="hover:text-ink">Bilik & villa</Link> <span className="mx-1.5">/</span>
@@ -36,7 +46,8 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
         </nav>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="h-display text-5xl sm:text-6xl">{rt.name}</h1>
+            <p className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.3em] text-bronze"><Sparkle className="h-2.5 w-2.5" /> Villa Inara Seaview</p>
+            <h1 className="h-display mt-2 text-5xl sm:text-7xl">{rt.name}</h1>
             <p className="mt-2 text-ink/60">{rt.tagline} · {SITE.location}</p>
           </div>
           <a href={waLink(SITE.whatsapp, `Salam, saya ingin bertanya tentang ${rt.name}.`)} target="_blank" rel="noreferrer" className="btn-ghost btn-sm"><IconWhatsApp className="h-3.5 w-3.5" /> Tanya</a>

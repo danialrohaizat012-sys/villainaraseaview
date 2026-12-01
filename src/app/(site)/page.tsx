@@ -2,12 +2,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { QuickSearch } from "@/components/QuickSearch";
 import { GalleryGrid } from "@/components/Gallery";
+import { PalmFrond, Sparkle, WaveDivider } from "@/components/Palm";
 import { getRoomTypes, getSettings } from "@/lib/booking";
 import { rm } from "@/lib/format";
-import { SITE, waLink } from "@/lib/site";
+import { SITE, siteUrl, waLink } from "@/lib/site";
 import {
-  IconBed, IconCar, IconChevron, IconFlame, IconInstagram, IconKey, IconNav, IconPin, IconPool,
-  IconTikTok, IconUsers, IconWave, IconWhatsApp, IconWifi,
+  IconBed, IconCalendar, IconCar, IconChevron, IconFlame, IconInstagram, IconKey, IconNav, IconPin, IconPool,
+  IconSparkle, IconTikTok, IconUsers, IconWave, IconWhatsApp,
 } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
@@ -20,103 +21,126 @@ const FACILITIES = [
   { icon: IconKey, t: "Self check-in", d: "Daftar masuk sendiri, tanpa perlu menunggu." },
   { icon: IconCar, t: "Parking & Wi-Fi percuma", d: "Kedai makan & runcit berdekatan." },
 ];
+const MARQUEE = ["Akses terus ke pantai", "Kolam renang 100 kaki", "Kawasan BBQ", "Self check-in", "Wi-Fi percuma", "Sehingga 60 tetamu", "Parking luas"];
 
 export default async function Home() {
   const [types, settings] = await Promise.all([getRoomTypes(), getSettings()]);
   const from = types.length ? Math.min(...types.map((t) => t.weekday_price)) : 0;
   const units = types.reduce((a, t) => a + (t.unit_count ?? 0), 0);
+  const weekendNames = settings.weekend_nights.map((d) => ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"][d]).join(" & ");
 
   const FAQ = [
     ["Bila waktu daftar masuk & keluar?", `Daftar masuk sendiri (self check-in) dari ${settings.check_in_time}, dan daftar keluar sebelum ${settings.check_out_time}.`],
-    ["Bagaimana cara bayaran?", "Bayaran penuh secara online melalui Billplz — FPX (online banking) atau kad debit/kredit. Tempahan disahkan serta-merta selepas bayaran berjaya dan resit dihantar ke emel anda."],
-    ["Apa beza harga hari biasa, weekend dan musim puncak?", `Harga weekend dikenakan untuk malam ${settings.weekend_nights.map((d) => ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"][d]).join(" & ")} serta cuti umum. Harga musim puncak dikenakan pada tarikh tertentu seperti cuti sekolah. Harga tepat setiap malam dipaparkan sebelum anda membayar.`],
+    ["Bagaimana cara bayaran?", "Bayaran penuh secara online melalui Billplz — FPX (online banking) atau kad debit/kredit. Tempahan disahkan serta-merta selepas bayaran berjaya."],
+    ["Apa beza harga hari biasa, weekend dan musim puncak?", `Harga weekend dikenakan untuk malam ${weekendNames} serta cuti umum. Harga musim puncak dikenakan pada tarikh tertentu seperti cuti sekolah. Harga tepat setiap malam dipaparkan sebelum anda membayar.`],
     ["Adakah extra bed atau toto disediakan?", "Tidak. Sila bawa sendiri jika perlu. Pastikan bilangan tetamu tidak melebihi kapasiti bilik."],
     ["Boleh tempah seluruh resort untuk majlis?", "Boleh — Villa Inara Seaview memuatkan sehingga 60 tetamu. Hubungi kami di WhatsApp untuk pakej rombongan."],
     ["Bagaimana jika saya perlu batal atau tukar tarikh?", "Sila hubungi kami melalui WhatsApp. Pembatalan & pertukaran tarikh tertakluk kepada budi bicara pengurusan."],
   ];
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "LodgingBusiness",
+    name: SITE.name,
+    url: siteUrl(),
+    image: `${siteUrl()}/og.jpg`,
+    telephone: "+" + SITE.whatsapp,
+    email: SITE.email,
+    address: { "@type": "PostalAddress", addressLocality: "Bachok", addressRegion: "Kelantan", addressCountry: "MY", streetAddress: "Pantai Senok" },
+    priceRange: `RM${from}+`,
+    checkinTime: settings.check_in_time,
+    checkoutTime: settings.check_out_time,
+    amenityFeature: FACILITIES.map((f) => ({ "@type": "LocationFeatureSpecification", name: f.t, value: true })),
+    sameAs: [SITE.instagram, SITE.tiktok],
+  };
+
   return (
     <main>
-      {/* ---------- Hero ---------- */}
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-bronze/10 blur-3xl" />
-        <div className="container-x relative grid items-center gap-10 pb-10 pt-8 sm:pt-12 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pb-16">
-          <div className="animate-fade-up">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-white/70 px-3 py-1 text-xs text-ink/70">
-              <IconPin className="h-3.5 w-3.5 text-bronze" /> {SITE.location}
-            </span>
-            <h1 className="h-display mt-5 text-[44px] sm:text-6xl lg:text-[76px]">
-              Rumah percutian anda di tepi <em className="font-serif italic text-bronze">Pantai Senok</em>.
-            </h1>
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-ink/70 sm:text-lg">
-              Villa keluarga & bilik penginapan dengan akses terus ke pantai, kolam renang 100 kaki dan BBQ —
-              tempah dan bayar online dalam beberapa minit.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-ink/70">
-              <span className="flex items-center gap-2"><IconWave className="h-4 w-4 text-bronze" /> Akses terus ke pantai</span>
-              <span className="flex items-center gap-2"><IconPool className="h-4 w-4 text-bronze" /> Kolam 100 kaki</span>
-              <span className="flex items-center gap-2"><IconKey className="h-4 w-4 text-bronze" /> Self check-in</span>
-            </div>
-          </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-          <div className="relative h-[380px] animate-fade-up sm:h-[480px] lg:h-[560px]" style={{ animationDelay: ".12s" }}>
-            <div className="absolute right-0 top-0 h-full w-[68%] overflow-hidden rounded-arch shadow-lift">
-              <Image src="/images/villa-kitchen.jpg" alt="Ruang makan Villa 1 dengan gerbang" fill priority sizes="(min-width:1024px) 34vw, 68vw" className="object-cover" />
+      {/* ---------- Hero ---------- */}
+      <section className="grain relative overflow-hidden">
+        <PalmFrond className="sway pointer-events-none absolute -left-24 -top-16 hidden w-[380px] text-bronze/25 lg:block" strokeWidth={1.1} />
+        <div className="container-x relative grid items-center gap-8 pb-10 pt-4 sm:pt-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pb-14">
+          {/* imej — di atas pada mobile */}
+          <div className="relative order-first mx-auto h-[400px] w-full max-w-[440px] animate-fade-up sm:h-[480px] lg:order-last lg:mx-0 lg:h-[580px] lg:max-w-none" style={{ animationDelay: ".1s" }}>
+            <PalmFrond className="sway pointer-events-none absolute -top-6 left-[2%] w-[230px] text-bronze/60 [--r:-35deg] sm:w-[300px]" strokeWidth={1.2} />
+            <div className="absolute right-0 top-0 h-full w-[74%] overflow-hidden rounded-arch shadow-lift lg:w-[70%]">
+              <Image src="/images/beach-pool.jpg" alt="Kolam renang 100 kaki menghadap Pantai Senok" fill priority quality={85} sizes="(min-width:1024px) 36vw, 74vw" className="object-cover" />
             </div>
-            <div className="absolute bottom-0 left-0 h-[58%] w-[46%] overflow-hidden rounded-arch border-[6px] border-sand-50 shadow-lift">
-              <Image src="/images/beach-pool.jpg" alt="Kolam renang menghadap pantai" fill sizes="(min-width:1024px) 22vw, 46vw" className="object-cover" />
+            <div className="absolute bottom-0 left-0 h-[52%] w-[44%] overflow-hidden rounded-arch border-[6px] border-sand-50 shadow-lift">
+              <Image src="/images/villa-kitchen.jpg" alt="Ruang makan Villa 1" fill quality={85} sizes="(min-width:1024px) 20vw, 44vw" className="object-cover" />
             </div>
-            <div className="absolute left-[4%] top-[12%] rounded-2xl bg-white/95 px-4 py-3 shadow-lift backdrop-blur">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-ink/50">Bermula</p>
+            <div className="absolute left-0 top-[10%] rounded-2xl bg-white/95 px-4 py-3 shadow-lift backdrop-blur sm:left-[2%]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/50">Bermula</p>
               <p className="font-serif text-3xl font-semibold leading-none">{rm(from)}<span className="font-sans text-xs font-normal text-ink/50"> /malam</span></p>
             </div>
           </div>
+
+          <div className="animate-fade-up text-center lg:text-left">
+            <p className="flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.35em] text-bronze lg:justify-start">
+              <Sparkle className="h-2.5 w-2.5" /> Stay · Relax · Enjoy <Sparkle className="h-2.5 w-2.5" />
+            </p>
+            <h1 className="h-display mt-5 text-[46px] sm:text-[64px] lg:text-[80px]">
+              Bangun dengan bunyi <span className="inline-block font-script text-[1.12em] font-normal leading-[0.7] text-bronze">ombak</span>,<br className="hidden sm:block" /> tidur dengan tenang.
+            </h1>
+            <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-ink/70 sm:text-lg lg:mx-0">
+              Villa keluarga & bilik penginapan dengan akses terus ke Pantai Senok, kolam renang 100 kaki dan BBQ — tempah dan bayar online dalam beberapa minit.
+            </p>
+            <p className="mt-6 inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-white/70 px-3.5 py-1.5 text-xs text-ink/70">
+              <IconPin className="h-3.5 w-3.5 text-bronze" /> {SITE.location}
+            </p>
+          </div>
         </div>
-        <div className="container-x relative z-10 pb-6">
+        <div className="container-x relative z-20 pb-10">
           <QuickSearch />
         </div>
       </section>
 
-      {/* ---------- Angka ---------- */}
-      <section className="container-x py-12">
-        <dl className="grid grid-cols-2 gap-y-8 border-y border-sand-200 py-8 md:grid-cols-4">
-          {[[String(units), "unit penginapan"], ["100 kaki", "kolam renang"], ["60", "tetamu maksimum"], [settings.check_in_time.replace(" PM", " ptg"), "self check-in"]].map(([v, l]) => (
-            <div key={l} className="text-center md:border-r md:border-sand-200 md:last:border-0">
-              <dt className="h-display text-4xl sm:text-5xl">{v}</dt>
-              <dd className="mt-1 text-xs uppercase tracking-[0.18em] text-ink/55">{l}</dd>
+      {/* ---------- Marquee ---------- */}
+      <div className="overflow-hidden border-y border-ink bg-ink py-3.5 text-sand-100" aria-hidden>
+        <div className="marquee flex w-max">
+          {[0, 1].map((k) => (
+            <div key={k} className="flex shrink-0 items-center">
+              {MARQUEE.map((m) => (
+                <span key={m + k} className="flex items-center gap-6 px-6 font-serif text-xl italic sm:text-2xl">
+                  {m} <Sparkle className="h-3 w-3 text-bronze-light" />
+                </span>
+              ))}
             </div>
           ))}
-        </dl>
-      </section>
+        </div>
+      </div>
 
       {/* ---------- Bilik ---------- */}
-      <section id="bilik" className="container-x scroll-mt-20 pb-20 pt-6">
+      <section id="bilik" className="container-x scroll-mt-20 py-20 sm:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow">Penginapan</p>
-            <h2 className="h-display mt-2 text-4xl sm:text-5xl">Bilik & villa</h2>
-            <p className="mt-2 max-w-md text-ink/60">Dari bilik selesa untuk pasangan hingga villa tiga bilik untuk seluruh keluarga.</p>
+            <p className="eyebrow">Penginapan · {units} unit</p>
+            <h2 className="h-display mt-2 text-4xl sm:text-6xl">Pilih ruang <span className="font-script font-normal text-bronze">anda</span></h2>
           </div>
           <Link href="/tempah" className="group inline-flex items-center gap-1 text-sm font-medium text-bronze">
             Semak semua kekosongan <IconChevron className="h-4 w-4 transition group-hover:translate-x-0.5" />
           </Link>
         </div>
-        <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {types.map((t) => (
-            <Link key={t.id} href={`/bilik/${t.slug}`} className="group block">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-arch bg-sand-200">
-                <Image src={t.images[0]} alt={t.name} fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
-                <span className="badge absolute bottom-3 left-3 bg-white/90 text-ink backdrop-blur">{t.unit_count} unit</span>
+        <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {types.map((t, i) => (
+            <Link key={t.id} href={`/bilik/${t.slug}`} className={`group block ${i % 2 === 1 ? "lg:mt-12" : ""}`}>
+              <div className="relative aspect-[4/5] overflow-hidden rounded-arch bg-sand-200 shadow-soft">
+                <Image src={t.images[0]} alt={t.name} fill quality={85} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/55 to-transparent" />
+                <span className="absolute bottom-4 left-4 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold shadow">
+                  {rm(t.weekday_price)} <span className="font-normal text-ink/55">/ malam</span>
+                </span>
+                <span className="absolute bottom-4 right-4 text-xs font-medium text-white/90">{t.unit_count} unit</span>
               </div>
-              <div className="mt-4 px-1">
-                <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="font-serif text-[28px] font-semibold leading-none">{t.name}</h3>
-                  <p className="whitespace-nowrap text-sm text-ink/60">dari <b className="font-semibold text-ink">{rm(t.weekday_price)}</b></p>
-                </div>
-                <p className="mt-2 flex items-start gap-2 text-sm text-ink/65"><IconUsers className="mt-0.5 h-4 w-4 shrink-0" /> {t.capacity_note}</p>
+              <div className="mt-5 px-1">
+                <p className="font-serif text-sm italic text-bronze">0{i + 1}</p>
+                <h3 className="font-serif text-[32px] font-semibold leading-none">{t.name}</h3>
+                <p className="mt-3 flex items-start gap-2 text-sm text-ink/65"><IconUsers className="mt-0.5 h-4 w-4 shrink-0" /> {t.capacity_note}</p>
                 <p className="mt-1 flex items-start gap-2 text-sm text-ink/65"><IconBed className="mt-0.5 h-4 w-4 shrink-0" /> {t.beds}</p>
-                <p className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-ink underline decoration-sand-300 underline-offset-4 transition group-hover:decoration-bronze">
-                  Lihat butiran <IconChevron className="h-3.5 w-3.5" />
+                <p className="mt-4 inline-flex items-center gap-1 text-sm font-medium underline decoration-sand-300 underline-offset-4 transition group-hover:decoration-bronze">
+                  Lihat & tempah <IconChevron className="h-3.5 w-3.5" />
                 </p>
               </div>
             </Link>
@@ -124,16 +148,55 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* ---------- Pakej harga (gaya poster) ---------- */}
+      <section className="grain relative overflow-hidden bg-sand-100">
+        <WaveDivider className="text-sand-50" flip />
+        <PalmFrond className="pointer-events-none absolute -right-28 top-24 hidden w-[420px] rotate-[200deg] text-bronze/20 md:block" strokeWidth={1.1} />
+        <div className="container-x relative py-16 sm:py-20">
+          <div className="text-center">
+            <p className="flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.35em] text-bronze"><Sparkle className="h-2.5 w-2.5" /> Harga terkini <Sparkle className="h-2.5 w-2.5" /></p>
+            <h2 className="h-display mt-3 text-4xl sm:text-6xl">Pakej <span className="font-script font-normal text-bronze">penginapan</span></h2>
+            <p className="mx-auto mt-3 max-w-lg text-ink/60">Harga semalam seunit. Weekend = malam {weekendNames}.</p>
+          </div>
+          <div className="mx-auto mt-10 max-w-4xl space-y-4">
+            {types.map((t) => (
+              <Link key={t.id} href={`/bilik/${t.slug}`} className="group grid items-center gap-4 rounded-3xl border border-sand-300/70 bg-white/80 p-3 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:shadow-lift sm:grid-cols-[180px_1fr] sm:p-4">
+                <div className="relative hidden h-32 overflow-hidden rounded-2xl bg-sand-200 sm:block">
+                  <Image src={t.images[0]} alt="" fill sizes="180px" className="object-cover transition duration-700 group-hover:scale-105" />
+                </div>
+                <div>
+                  <div className="flex items-baseline justify-between gap-3 px-1">
+                    <h3 className="font-serif text-3xl font-semibold">{t.name}</h3>
+                    <span className="truncate text-xs text-ink/50">{t.tagline}</span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    {([["Hari biasa", "Biasa", t.weekday_price, IconCalendar], ["Weekend / cuti", "Weekend", t.weekend_price, IconCalendar], ["Musim puncak", "Puncak", t.peak_price, IconSparkle]] as const).map(([l, short, v, I]) => (
+                      <div key={l} className="rounded-2xl bg-sand-100 px-3 py-2.5 text-center">
+                        <p className="flex items-center justify-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-ink/50"><I className="hidden h-3 w-3 sm:block" /> <span className="sm:hidden">{short}</span><span className="hidden sm:inline">{l}</span></p>
+                        <p className="mt-0.5 font-serif text-2xl font-semibold sm:text-3xl">{rm(v)}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <WaveDivider className="text-ink" />
+      </section>
+
       {/* ---------- Kemudahan ---------- */}
-      <section id="kemudahan" className="scroll-mt-20 bg-ink text-sand-100">
-        <div className="container-x grid gap-12 py-20 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:py-28">
+      <section id="kemudahan" className="relative scroll-mt-20 overflow-hidden bg-ink text-sand-100">
+        <PalmFrond className="pointer-events-none absolute -left-24 bottom-0 w-[420px] rotate-[-30deg] text-white/[.06]" strokeWidth={1.2} />
+        <div className="container-x relative grid gap-14 py-20 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:py-24">
           <div className="relative mx-auto w-full max-w-md">
             <div className="relative aspect-[4/5] overflow-hidden rounded-arch">
-              <Image src="/images/beach-pool.jpg" alt="Kolam renang & pantai" fill sizes="(min-width:1024px) 40vw, 90vw" className="object-cover" />
+              <Image src="/images/villa2-exterior.jpg" alt="Villa 2 di tepi kolam" fill quality={85} sizes="(min-width:1024px) 40vw, 90vw" className="object-cover" />
             </div>
             <div className="absolute -bottom-6 -right-2 w-40 overflow-hidden rounded-arch border-[6px] border-ink sm:-right-8 sm:w-48">
-              <div className="relative aspect-[3/4]"><Image src="/images/villa2-exterior.jpg" alt="Villa 2 tepi kolam" fill sizes="200px" className="object-cover" /></div>
+              <div className="relative aspect-[3/4]"><Image src="/images/beach-pool.jpg" alt="Pantai & kolam" fill sizes="200px" className="object-cover" /></div>
             </div>
+            <p className="absolute -left-2 top-6 rotate-[-8deg] font-script text-5xl text-bronze-light sm:-left-10">Stay with us</p>
           </div>
           <div>
             <p className="eyebrow text-bronze-light">Kemudahan bersama</p>
@@ -151,14 +214,14 @@ export default async function Home() {
       </section>
 
       {/* ---------- Rombongan ---------- */}
-      <section className="container-x py-16">
-        <div className="relative overflow-hidden rounded-3xl bg-bronze px-6 py-10 text-white sm:px-12 sm:py-14">
-          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border-[40px] border-white/10" />
+      <section className="container-x py-16 sm:py-20">
+        <div className="relative overflow-hidden rounded-[2rem] bg-bronze px-6 py-10 text-white sm:px-12 sm:py-14">
+          <PalmFrond className="pointer-events-none absolute -right-10 -top-10 w-[320px] rotate-[160deg] text-white/15" strokeWidth={1.3} />
           <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/70">Majlis & rombongan</p>
-              <h2 className="h-display mt-2 text-3xl sm:text-4xl">Tempah seluruh resort — sehingga 60 tetamu.</h2>
-              <p className="mt-2 max-w-xl text-white/80">2 villa & 10 bilik, kolam, kawasan BBQ dan ruang berkumpul untuk reunion, hari keluarga atau majlis.</p>
+              <h2 className="h-display mt-2 text-3xl sm:text-5xl">Seluruh resort, <span className="font-script font-normal">untuk anda.</span></h2>
+              <p className="mt-3 max-w-xl text-white/85">2 villa & 10 bilik — sehingga 60 tetamu. Kolam, BBQ dan ruang berkumpul untuk reunion, hari keluarga atau majlis.</p>
             </div>
             <a href={waLink(SITE.whatsapp, "Salam, saya ingin bertanya tentang tempahan seluruh Villa Inara Seaview untuk rombongan.")}
               target="_blank" rel="noreferrer" className="btn shrink-0 bg-white px-6 py-3 text-ink hover:bg-sand-100"><IconWhatsApp /> Tanya pakej rombongan</a>
@@ -171,7 +234,7 @@ export default async function Home() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Galeri</p>
-            <h2 className="h-display mt-2 text-4xl sm:text-5xl">Sekilas pandang</h2>
+            <h2 className="h-display mt-2 text-4xl sm:text-6xl">Sekilas <span className="font-script font-normal text-bronze">pandang</span></h2>
           </div>
           <div className="flex gap-2">
             <a href={SITE.instagram} target="_blank" rel="noreferrer" className="btn-ghost btn-sm"><IconInstagram className="h-3.5 w-3.5" /> Instagram</a>
@@ -184,7 +247,7 @@ export default async function Home() {
       </section>
 
       {/* ---------- Soalan lazim ---------- */}
-      <section id="soalan" className="scroll-mt-20 border-t border-sand-200 bg-sand-100">
+      <section id="soalan" className="grain scroll-mt-20 border-t border-sand-200 bg-sand-100">
         <div className="container-x grid gap-10 py-20 lg:grid-cols-[1fr_1.6fr]">
           <div>
             <p className="eyebrow">Soalan lazim</p>
@@ -197,7 +260,7 @@ export default async function Home() {
               <details key={q} className="group py-5 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-[17px] font-medium">
                   {q}
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-sand-300 transition group-open:rotate-45"><span className="text-lg leading-none">+</span></span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-sand-300 transition group-open:rotate-45 group-open:border-ink group-open:bg-ink group-open:text-white"><span className="text-lg leading-none">+</span></span>
                 </summary>
                 <p className="mt-3 max-w-2xl leading-relaxed text-ink/70">{a}</p>
               </details>
@@ -222,7 +285,7 @@ export default async function Home() {
               <a className="btn-ghost" target="_blank" rel="noreferrer" href={`https://waze.com/ul?q=${encodeURIComponent(SITE.mapsQuery)}`}>Waze</a>
             </div>
           </div>
-          <div className="aspect-[4/3] overflow-hidden rounded-3xl border border-sand-200 bg-sand-100 shadow-soft">
+          <div className="aspect-[4/3] overflow-hidden rounded-[2rem] border border-sand-200 bg-sand-100 shadow-soft">
             <iframe title="Peta lokasi Villa Inara Seaview" className="h-full w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
               src={`https://www.google.com/maps?q=${encodeURIComponent(SITE.mapsQuery)}&output=embed`} />
           </div>
@@ -231,7 +294,10 @@ export default async function Home() {
 
       {/* ---------- CTA akhir ---------- */}
       <section className="container-x pb-20">
-        <div className="card flex flex-col items-center gap-5 px-6 py-12 text-center shadow-soft">
+        <div className="grain relative flex flex-col items-center gap-5 overflow-hidden rounded-[2rem] border border-sand-200 bg-sand-100 px-6 py-14 text-center">
+          <PalmFrond className="pointer-events-none absolute -left-16 -top-10 w-[260px] rotate-[20deg] text-bronze/25" />
+          <PalmFrond className="pointer-events-none absolute -bottom-12 -right-16 w-[260px] rotate-[200deg] text-bronze/25" />
+          <p className="font-script text-4xl text-bronze">Stay with us</p>
           <h2 className="h-display text-4xl sm:text-5xl">Sedia untuk bercuti?</h2>
           <p className="max-w-md text-ink/60">Semak kekosongan masa nyata dan sahkan tempahan anda dengan bayaran online yang selamat.</p>
           <Link href="/tempah" className="btn-dark px-7 py-3.5 text-base">Tempah sekarang</Link>

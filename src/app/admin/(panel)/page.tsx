@@ -11,19 +11,20 @@ function Delta({ cur, prev }: { cur: number; prev: number }) {
   if (prev === 0) return <span className="badge bg-emerald-50 text-emerald-700">▲ baru</span>;
   const pct = ((cur - prev) / prev) * 100;
   const up = pct >= 0;
-  return <span className={`badge ${up ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{up ? "▲" : "▼"} {Math.abs(pct).toFixed(0)}%</span>;
+  const txt = Math.abs(pct) > 500 ? ">500%" : `${Math.abs(pct).toFixed(0)}%`;
+  return <span className={`badge ${up ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{up ? "▲" : "▼"} {txt}</span>;
 }
 
 function Kpi({ icon: Icon, label, value, sub, delta, tone }: {
   icon: React.FC<{ className?: string }>; label: string; value: string; sub: React.ReactNode; delta?: React.ReactNode; tone?: "red";
 }) {
   return (
-    <div className={`card p-5 ${tone === "red" ? "border-red-200 bg-gradient-to-br from-white to-red-50/60" : ""}`}>
+    <div className={`card min-w-0 p-4 sm:p-5 ${tone === "red" ? "border-red-200 bg-gradient-to-br from-white to-red-50/60" : ""}`}>
       <div className="flex items-center gap-2">
         <span className={`flex h-7 w-7 items-center justify-center rounded-md ${tone === "red" ? "bg-red-50 text-red-600" : "bg-sand-100 text-bronze"}`}><Icon className="h-3.5 w-3.5" /></span>
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/60">{label}</span>
+        <span className="truncate text-[10px] font-semibold uppercase tracking-wider text-ink/60 sm:text-[11px]">{label}</span>
       </div>
-      <p className={`mt-3 text-3xl font-semibold tracking-tight ${tone === "red" ? "text-red-700" : ""}`}>{value}</p>
+      <p className={`mt-3 text-2xl font-semibold tracking-tight sm:text-3xl ${tone === "red" ? "text-red-700" : ""}`}>{value}</p>
       <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink/60">{delta}{sub}</p>
     </div>
   );
@@ -60,32 +61,32 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-serif text-4xl font-semibold">Dashboard Jualan</h1>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-serif text-3xl font-semibold sm:text-4xl">Dashboard Jualan</h1>
           <p className="text-sm text-ink/60">{fmtDate(range.from)} – {fmtDate(range.to)} · {days} hari</p>
         </div>
-        <a href={`/admin/export?${qs}`} className="btn-ghost"><IconDownload /> Export CSV</a>
+        <a href={`/admin/export?${qs}`} className="btn-ghost shrink-0 px-3 sm:px-5" aria-label="Export CSV"><IconDownload /> <span className="hidden sm:inline">Export CSV</span></a>
       </div>
 
       {/* Julat */}
       <div className="card flex flex-wrap items-center justify-between gap-3 p-3">
-        <div className="flex flex-wrap gap-1 rounded-lg bg-sand-100 p-1">
+        <div className="-mx-1 flex w-full gap-1 overflow-x-auto rounded-xl bg-sand-100 p-1 lg:mx-0 lg:w-auto">
           {PRESETS.map(([k, label]) => (
             <Link key={k} href={`/admin?p=${k}`}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium ${range.preset === k ? "bg-white shadow-sm" : "text-ink/70 hover:text-ink"}`}>{label}</Link>
+              className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium ${range.preset === k ? "bg-white shadow-sm" : "text-ink/70 hover:text-ink"}`}>{label}</Link>
           ))}
         </div>
-        <form className="flex flex-wrap items-center gap-2 text-xs text-ink/60">
-          <input type="date" name="from" defaultValue={range.from} className="input w-auto py-1.5" />
+        <form className="grid w-full grid-cols-[1fr_auto_1fr_auto] items-center gap-2 text-xs text-ink/60 lg:flex lg:w-auto">
+          <input type="date" name="from" defaultValue={range.from} className="input min-w-0 px-2 py-1.5 lg:w-auto" />
           hingga
-          <input type="date" name="to" defaultValue={range.to} className="input w-auto py-1.5" />
+          <input type="date" name="to" defaultValue={range.to} className="input min-w-0 px-2 py-1.5 lg:w-auto" />
           <button className="btn-dark btn-sm">Guna</button>
         </form>
       </div>
 
       {/* KPI */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Kpi icon={IconTrend} label="Jualan" value={rm(d.cur.sales)} delta={<Delta cur={d.cur.sales} prev={d.prev.sales} />} sub={`${d.cur.salesCount} tempahan`} />
         <Kpi icon={IconWallet} label="Tunai Diterima" value={rm(d.cur.cash)} delta={<Delta cur={d.cur.cash} prev={d.prev.cash} />} sub="ikut tarikh bayaran" />
         <Kpi icon={IconHome} label="Penghunian" value={`${Math.round(d.cur.occupancy * 100)}%`} delta={<Delta cur={d.cur.occupancy} prev={d.prev.occupancy} />} sub={`${d.cur.bookedNights} / ${d.cur.capacityNights} unit-malam`} />
@@ -93,30 +94,30 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           sub={<>{d.unpaid.length} tempahan{unpaidOut > 0 && <> · <b className="text-red-700">{unpaidOut} lepas daftar keluar</b></>}</>} />
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1.75fr_1fr]">
+      <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-[1.75fr_1fr]">
         {/* Carta */}
-        <div className="card p-5">
+        <div className="card min-w-0 p-4 sm:p-5">
           <h2 className="font-semibold">Jualan</h2>
           <p className="text-xs text-ink/50">Tempahan disahkan ikut tarikh daftar masuk, {d.monthly ? "bulanan" : "harian"}</p>
-          <div className="mt-6 flex h-64 gap-2">
+          <div className="mt-6 flex h-56 gap-2 sm:h-64">
             <div className="flex flex-col-reverse justify-between pb-6 text-right text-[10px] text-ink/50">
               {ticks.map((t) => <span key={t} className="-translate-y-1/2 leading-none">{rm(t)}</span>)}
             </div>
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <div className="absolute inset-x-0 bottom-6 top-0 flex flex-col-reverse justify-between">
                 {ticks.map((t) => <div key={t} className="border-t border-sand-200" />)}
               </div>
-              <div className="absolute inset-x-0 bottom-0 top-0 flex items-end gap-[2px]">
+              <div className="absolute inset-x-0 bottom-0 top-0 flex items-end gap-px sm:gap-[2px]">
                 {buckets.map((b, i) => (
                   <div key={b.k} className="group relative flex h-full flex-1 flex-col justify-end">
                     <div className="relative mb-6 flex flex-1 items-end">
                       {b.v > 0 && (
                         <div className="relative w-full rounded-t bg-bronze transition group-hover:bg-bronze-dark" style={{ height: `${(b.v / top) * 100}%` }}>
-                          {buckets.length <= 31 && <span className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold">{rm(b.v)}</span>}
+                          {buckets.length <= 31 && <span className="absolute -top-5 left-1/2 hidden -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold md:block">{rm(b.v)}</span>}
                         </div>
                       )}
                     </div>
-                    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 text-[10px] text-ink/50">{i % labelEvery === 0 ? b.label : ""}</span>
+                    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 text-[9px] text-ink/50 sm:text-[10px]">{i % (labelEvery * (buckets.length > 12 ? 2 : 1)) === 0 ? b.label : ""}</span>
                     <span className="pointer-events-none absolute bottom-8 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded bg-ink px-2 py-1 text-[10px] text-white group-hover:block">
                       {d.monthly ? b.k : fmtDate(b.k)}: {rm(b.v)}
                     </span>
@@ -163,7 +164,23 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <h2 className="font-semibold">Baki Belum Dibayar</h2>
           <p className="text-xs text-ink/50">Tempahan disahkan yang belum dibayar penuh (semua tarikh). Baris merah: tetamu sudah daftar keluar.</p>
         </div>
-        <div className="overflow-x-auto">
+        <div className="divide-y divide-sand-200 border-t border-sand-200 md:hidden">
+          {d.unpaid.length === 0 && <p className="px-5 py-8 text-center text-sm text-ink/50">Tiada baki tertunggak. 🎉</p>}
+          {d.unpaid.map((b) => (
+            <div key={b.id} className={`flex items-center gap-3 px-4 py-3 ${b.check_out <= d.today ? "bg-red-50/70" : ""}`}>
+              <Link href={`/admin/tempahan/${b.id}`} className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{b.guest_name}</p>
+                <p className="truncate text-[11px] text-ink/55">{fmtDate(b.check_in)} · {b.rooms}</p>
+                <p className="text-[11px] text-ink/55">Dibayar {rm(b.paid)} / {rm(b.total)}</p>
+              </Link>
+              <form action={receiveBalance}>
+                <input type="hidden" name="bookingId" value={b.id} />
+                <button className="btn-dark btn-sm whitespace-nowrap">Terima {rm(b.total - b.paid)}</button>
+              </form>
+            </div>
+          ))}
+        </div>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[760px] text-sm">
             <thead className="bg-sand-100 text-left text-[11px] uppercase tracking-wider text-ink/60">
               <tr>

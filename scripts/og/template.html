@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  *{margin:0;box-sizing:border-box}
+  body{width:1200px;height:630px;overflow:hidden;background:#f4efe7;font-family:Inter,sans-serif;color:#2a211b;position:relative}
+  .grain{position:absolute;inset:0;opacity:.35;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .left{position:absolute;left:72px;top:64px;width:600px}
+  .mark{width:44px;height:58px;color:#a8743f}
+  .eyebrow{font-size:15px;letter-spacing:.32em;text-transform:uppercase;color:#a8743f;font-weight:600;display:flex;align-items:center;gap:14px;margin-top:26px}
+  .script{font-family:Allura;font-size:128px;line-height:.9;margin-top:14px}
+  .sea{font-size:16px;letter-spacing:.6em;text-transform:uppercase;margin:6px 0 0 8px;opacity:.75}
+  .title{font-family:'Cormorant Garamond';font-weight:600;font-size:104px;line-height:.95;margin-top:18px}
+  .sub{font-family:'Cormorant Garamond';font-size:34px;line-height:1.2;margin-top:26px;color:#4a3d33;max-width:540px}
+  .sub em{color:#a8743f}
+  .foot{position:absolute;left:72px;bottom:58px;display:flex;gap:14px;align-items:center}
+  .pill{border:1.5px solid #d8cab6;border-radius:999px;padding:12px 22px;font-size:19px;background:rgba(255,255,255,.6)}
+  .cta{background:#2a211b;color:#f4efe7;border-radius:999px;padding:13px 26px;font-size:19px;font-weight:500}
+  .arch{position:absolute;overflow:hidden;border-radius:999px 999px 26px 26px;box-shadow:0 30px 60px -25px rgba(42,33,27,.45)}
+  .arch img{width:100%;height:100%;object-fit:cover}
+  .a1{right:64px;top:44px;width:360px;height:542px}
+  .a2{right:318px;bottom:40px;width:190px;height:262px;border:7px solid #f4efe7}
+  .palm{position:absolute;right:-70px;bottom:-60px;width:420px;color:#a8743f;opacity:.55}
+  .palm2{position:absolute;left:-110px;top:-120px;width:360px;color:#a8743f;opacity:.18;transform:rotate(150deg)}
+</style></head>
+<body>
+<div class="grain"></div>
+<svg class="palm2" id="palm2"></svg>
+<div class="left">
+  <svg class="mark" viewBox="0 0 32 42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 40V16.5a12.5 12.5 0 0 1 25 0V40"/><path d="M6.5 36.5c3-1.8 6.3-1.8 9.5 0s6.5 1.8 9.5 0"/><path d="M17 33c-.3-5.2.6-9.6 2.6-13.4"/><path d="M19.6 19.6c-2.4-2.6-6-3.1-8.8-1.3M19.6 19.6c.4-3.4 3.2-5.6 6.4-5.1M19.6 19.6c3-.6 5.9 1.2 6.7 4.2M19.6 19.6c-2.2.8-4 3.3-4.1 6.1"/></svg>
+  <div id="content"></div>
+</div>
+<div class="foot"><span class="pill">📍 Pantai Senok, Bachok, Kelantan</span><span class="cta">Tempah online →</span></div>
+<div class="arch a1"><img id="img1"></div>
+<div class="arch a2" id="a2"><img id="img2"></div>
+<svg class="palm" id="palm"></svg>
+<script>
+  const q = new URLSearchParams(location.search);
+  const spark = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.6 6.6 5.4 11.4 12 12-6.6.6-11.4 5.4-12 12-.6-6.6-5.4-11.4-12-12C6.6 11.4 11.4 6.6 12 0z"/></svg>';
+  const title = q.get('title');
+  document.getElementById('content').innerHTML = title
+    ? `<div class="eyebrow">${spark} Villa Inara Seaview ${spark}</div><div class="title">${title}</div><div class="sub">${q.get('sub')}</div>`
+    : `<div class="eyebrow">${spark} Stay · Relax · Enjoy ${spark}</div><div class="script">Villa Inara</div><div class="sea">Seaview</div><div class="sub">Villa keluarga & bilik penginapan dengan <em>akses terus ke pantai</em> dan kolam 100 kaki.</div>`;
+  document.getElementById('img1').src = q.get('img1');
+  if (q.get('img2')) document.getElementById('img2').src = q.get('img2'); else document.getElementById('a2').remove();
+  const P = JSON.parse(q.get('palm'));
+  for (const id of ['palm','palm2']) { const s=document.getElementById(id); s.setAttribute('viewBox',P.viewBox); s.innerHTML=`<g fill="none" stroke="currentColor" stroke-linecap="round"><path d="${P.stem}" stroke-width="3"/><path d="${P.leaves}" stroke-width="1.8"/></g>`; }
+</script>
+</body></html>

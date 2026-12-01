@@ -43,23 +43,45 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-serif text-4xl font-semibold">Tempahan</h1>
-        <Link href="/admin/tambah" className="btn-dark">+ Tempahan manual</Link>
+        <h1 className="font-serif text-3xl font-semibold sm:text-4xl">Tempahan</h1>
+        <Link href="/admin/tambah" className="btn-dark">+ <span className="hidden sm:inline">Tempahan</span> manual</Link>
       </div>
       <div className="card flex flex-wrap items-center justify-between gap-3 p-3">
-        <div className="flex flex-wrap gap-1 rounded-lg bg-sand-100 p-1">
+        <div className="flex w-full gap-1 overflow-x-auto rounded-xl bg-sand-100 p-1 lg:w-auto">
           {FILTERS.map(([k, label]) => (
             <Link key={k} href={`/admin/tempahan?f=${k}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium ${f === k ? "bg-white shadow-sm" : "text-ink/70 hover:text-ink"}`}>{label}</Link>
+              className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium ${f === k ? "bg-white shadow-sm" : "text-ink/70 hover:text-ink"}`}>{label}</Link>
           ))}
         </div>
-        <form className="flex gap-2">
+        <form className="flex w-full gap-2 lg:w-auto">
           <input type="hidden" name="f" value={f} />
-          <input name="q" defaultValue={q} placeholder="Cari nama / telefon / no. tempahan" className="input w-64 py-1.5" />
+          <input name="q" defaultValue={q} placeholder="Cari nama / telefon / no. tempahan" className="input min-w-0 flex-1 py-1.5 lg:w-64" />
           <button className="btn-dark btn-sm">Cari</button>
         </form>
       </div>
-      <div className="card overflow-x-auto">
+      <div className="card divide-y divide-sand-200 overflow-hidden md:hidden">
+        {rows.length === 0 && <p className="px-5 py-10 text-center text-sm text-ink/50">Tiada tempahan.</p>}
+        {rows.map((b) => {
+          const bal = b.total - b.paid;
+          return (
+            <Link key={b.id} href={`/admin/tempahan/${b.id}`} className="block px-4 py-3.5 active:bg-sand-50">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{b.guest_name}{!b.seen_at && b.status === "confirmed" && <span className="badge ml-2 bg-red-500 text-white">Baru</span>}</p>
+                  <p className="text-xs text-ink/60">{fmtDate(b.check_in)} → {fmtDate(b.check_out)} · {b.nights} malam</p>
+                  <p className="truncate text-xs text-ink/50">{b.rooms}</p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <StatusBadge b={b} today={today} />
+                  <p className="mt-1 text-sm font-semibold">{rm(b.total)}</p>
+                  {bal > 0.005 && b.status === "confirmed" && <p className="text-[11px] font-semibold text-red-700">Baki {rm(bal)}</p>}
+                </div>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+      <div className="card hidden overflow-x-auto md:block">
         <table className="w-full min-w-[860px] text-sm">
           <thead className="bg-sand-100 text-left text-[11px] uppercase tracking-wider text-ink/60">
             <tr>

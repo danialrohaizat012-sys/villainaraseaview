@@ -53,7 +53,7 @@ export function Gallery({ images, alt }: { images: string[]; alt: string }) {
     <>
       <div className={`grid gap-2 overflow-hidden rounded-3xl ${side.length ? "sm:grid-cols-[1.6fr_1fr]" : ""}`}>
         <button onClick={() => setOpen(0)} className="group relative aspect-[4/3] overflow-hidden bg-sand-200 sm:aspect-auto sm:min-h-[420px]">
-          <Image src={photos[0]} alt={alt} fill priority sizes="(min-width:1024px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-[1.03]" />
+          <Image src={photos[0]} alt={alt} fill priority quality={85} sizes="(min-width:1024px) 60vw, 100vw" className="object-cover transition duration-700 group-hover:scale-[1.03]" />
         </button>
         {side.length > 0 && (
           <div className="hidden grid-cols-2 gap-2 sm:grid">
